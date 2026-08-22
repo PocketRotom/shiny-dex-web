@@ -6,8 +6,12 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const startTime = Date.now();
-    await prisma.$queryRaw`SELECT 1`;
+    const versionRes: any = await prisma.$queryRaw`SELECT VERSION() as version`;
     const latency = Date.now() - startTime;
+
+    const rawVersion = versionRes?.[0]?.version || "";
+    const isMariaDB = rawVersion.toLowerCase().includes("mariadb");
+    const dbType = isMariaDB ? `MariaDB (${rawVersion})` : rawVersion ? `MySQL (${rawVersion})` : "MariaDB / MySQL";
 
     const [pokemonCount, ownedCount, trainersCount, gamesCount] = await Promise.all([
       prisma.pokemon.count(),
@@ -20,7 +24,8 @@ export async function GET() {
       success: true,
       connected: true,
       latencyMs: latency,
-      database: "MySQL",
+      database: dbType,
+      rawVersion,
       stats: {
         pokemonCount,
         ownedCount,

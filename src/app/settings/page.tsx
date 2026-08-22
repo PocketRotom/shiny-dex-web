@@ -137,8 +137,8 @@ export default function SettingsPage() {
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">MySQL Database Status</h2>
-              <p className="text-xs text-slate-500">External MySQL server connection</p>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">MariaDB / MySQL Database</h2>
+              <p className="text-xs text-slate-500">External database server connection</p>
             </div>
           </div>
 
@@ -155,13 +155,13 @@ export default function SettingsPage() {
         {checkingDb ? (
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 flex items-center gap-2 text-xs text-slate-500">
             <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
-            <span>Testing MySQL connection...</span>
+            <span>Testing database connection...</span>
           </div>
         ) : dbHealth?.connected ? (
           <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 space-y-3">
             <div className="flex items-center gap-2 font-bold text-sm">
               <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-              <span>Connected to MySQL Database ({dbHealth.latencyMs}ms latency)</span>
+              <span>Connected to {dbHealth.database || "Database"} ({dbHealth.latencyMs}ms latency)</span>
             </div>
 
             {dbHealth.stats && (
