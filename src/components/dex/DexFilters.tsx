@@ -17,7 +17,7 @@ interface DexFiltersProps {
 const ALL_TYPES: PokemonType[] = [
   "normal", "fire", "water", "grass", "electric", "ice",
   "fighting", "poison", "ground", "flying", "psychic", "bug",
-  "rock", "ghost", "dragon", "steel", "fairy", "stellar",
+  "rock", "ghost", "dragon", "steel", "dark", "fairy", "stellar",
 ];
 
 const GENERATIONS = [
@@ -254,7 +254,7 @@ export function DexFilters({
                   : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700/60 hover:border-slate-400"
               }`}
             >
-              Gen {gen.id}
+              {gen.label.split(" ")[0]} {gen.label.split(" ")[1]}
             </button>
           );
         })}
@@ -267,18 +267,22 @@ export function DexFilters({
         </span>
         {ALL_TYPES.map((t) => {
           const isSelected = filters.types.includes(t);
-          const cfg = TYPE_COLORS[t];
+          const cfg = TYPE_COLORS[t] || { bg: "bg-slate-600", text: "text-white", border: "border-slate-500", hex: "#64748b" };
           return (
             <button
               key={t}
               onClick={() => toggleType(t)}
-              className={`px-2.5 py-0.5 rounded-full uppercase text-[10px] font-bold whitespace-nowrap transition-all border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full uppercase text-[10px] font-bold whitespace-nowrap transition-all border ${
                 isSelected
                   ? `${cfg.bg} ${cfg.text} ring-2 ring-amber-400 border-transparent scale-105 shadow-sm`
-                  : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700/60 hover:border-slate-400"
+                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-400 shadow-xs"
               }`}
             >
-              {t}
+              <span
+                className="w-2 h-2 rounded-full shrink-0 shadow-xs"
+                style={{ backgroundColor: cfg.hex }}
+              />
+              <span>{t}</span>
             </button>
           );
         })}
