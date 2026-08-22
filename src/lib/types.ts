@@ -123,7 +123,7 @@ export interface DexFilterState {
   search: string;
   generations: number[];
   types: PokemonType[];
-  trainer: string; // "all", or trainer name like "Ruby", "Joao", "Lillie", etc.
+  trainer: string; // "all", or trainer name like "Ash", "Blue", "Lillie", etc.
   game: string; // "all", or game abbreviation like "SV", "PLA", "GO", etc.
   status: "all" | "caught" | "missing" | "good" | "meh" | "not_mine" | "event" | "locked";
   viewMode: "grid" | "table";

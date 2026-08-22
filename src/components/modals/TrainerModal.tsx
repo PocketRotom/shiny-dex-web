@@ -81,7 +81,7 @@ export function TrainerModal({
             <input
               type="text"
               required
-              placeholder="e.g. Joao, Ruby, Lillie..."
+              placeholder="e.g. Ash, Blue, Lillie..."
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm py-2 px-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
