@@ -267,19 +267,28 @@ export function DexFilters({
         </span>
         {ALL_TYPES.map((t) => {
           const isSelected = filters.types.includes(t);
-          const cfg = TYPE_COLORS[t] || { bg: "bg-slate-600", text: "text-white", border: "border-slate-500", hex: "#64748b" };
+          const cfg = TYPE_COLORS[t] || { bg: "bg-slate-600", text: "text-white", border: "border-slate-500", hex: "#64748b", borderHex: "#475569", textColor: "#FFFFFF" };
           return (
             <button
               key={t}
               onClick={() => toggleType(t)}
+              style={
+                isSelected
+                  ? {
+                      backgroundColor: cfg.hex,
+                      borderColor: cfg.borderHex,
+                      color: cfg.textColor,
+                    }
+                  : undefined
+              }
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full uppercase text-[10px] font-bold whitespace-nowrap transition-all border ${
                 isSelected
-                  ? `${cfg.bg} ${cfg.text} ring-2 ring-amber-400 border-transparent scale-105 shadow-sm`
-                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-400 shadow-xs"
+                  ? "ring-2 ring-amber-400 scale-105 shadow-sm font-black"
+                  : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:border-slate-400 shadow-xs"
               }`}
             >
               <span
-                className="w-2 h-2 rounded-full shrink-0 shadow-xs"
+                className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
                 style={{ backgroundColor: cfg.hex }}
               />
               <span>{t}</span>
