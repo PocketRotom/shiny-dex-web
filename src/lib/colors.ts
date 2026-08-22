@@ -1,25 +1,34 @@
 import { PokemonType } from "./types";
 
-export const TYPE_COLORS: Record<PokemonType, { bg: string; text: string; border: string; hex: string }> = {
-  normal: { bg: "bg-[#9FA19F]", text: "text-white", border: "border-[#858785]", hex: "#9FA19F" },
-  fire: { bg: "bg-[#E66D1C]", text: "text-white", border: "border-[#C7580F]", hex: "#E66D1C" },
-  water: { bg: "bg-[#438CD4]", text: "text-white", border: "border-[#2D74BA]", hex: "#438CD4" },
-  grass: { bg: "bg-[#4FA847]", text: "text-white", border: "border-[#3A8E33]", hex: "#4FA847" },
-  electric: { bg: "bg-[#E5C522]", text: "text-slate-950", border: "border-[#C9A90F]", hex: "#E5C522" },
-  ice: { bg: "bg-[#55BFB0]", text: "text-slate-950", border: "border-[#3DA596]", hex: "#55BFB0" },
-  fighting: { bg: "bg-[#C4324F]", text: "text-white", border: "border-[#A31E39]", hex: "#C4324F" },
-  poison: { bg: "bg-[#A74DBF]", text: "text-white", border: "border-[#8933A0]", hex: "#A74DBF" },
-  ground: { bg: "bg-[#C96B3B]", text: "text-white", border: "border-[#A85124]", hex: "#C96B3B" },
-  flying: { bg: "bg-[#7E9FE0]", text: "text-white", border: "border-[#5E81C4]", hex: "#7E9FE0" },
-  psychic: { bg: "bg-[#EE535C]", text: "text-white", border: "border-[#CE353E]", hex: "#EE535C" },
-  bug: { bg: "bg-[#80A820]", text: "text-white", border: "border-[#648812]", hex: "#80A820" },
-  rock: { bg: "bg-[#B0A16D]", text: "text-slate-950", border: "border-[#918351]", hex: "#B0A16D" },
-  ghost: { bg: "bg-[#5864B0]", text: "text-white", border: "border-[#3E4A94]", hex: "#5864B0" },
-  dragon: { bg: "bg-[#0C69C8]", text: "text-white", border: "border-[#084D94]", hex: "#0C69C8" },
-  steel: { bg: "bg-[#4B8593]", text: "text-white", border: "border-[#326976]", hex: "#4B8593" },
-  dark: { bg: "bg-[#5B4739]", text: "text-white", border: "border-[#3F2F24]", hex: "#5B4739" },
-  fairy: { bg: "bg-[#DF75D6]", text: "text-slate-950", border: "border-[#BE54B5]", hex: "#DF75D6" },
-  stellar: { bg: "bg-[#3B7396]", text: "text-white", border: "border-[#255675]", hex: "#3B7396" },
+export interface TypeColorConfig {
+  bg: string;
+  text: string;
+  border: string;
+  hex: string;
+  borderHex: string;
+  textColor: string;
+}
+
+export const TYPE_COLORS: Record<PokemonType, TypeColorConfig> = {
+  normal: { bg: "bg-[#9FA19F]", text: "text-white", border: "border-[#858785]", hex: "#9FA19F", borderHex: "#858785", textColor: "#FFFFFF" },
+  fire: { bg: "bg-[#E66D1C]", text: "text-white", border: "border-[#C7580F]", hex: "#E66D1C", borderHex: "#C7580F", textColor: "#FFFFFF" },
+  water: { bg: "bg-[#438CD4]", text: "text-white", border: "border-[#2D74BA]", hex: "#438CD4", borderHex: "#2D74BA", textColor: "#FFFFFF" },
+  grass: { bg: "bg-[#4FA847]", text: "text-white", border: "border-[#3A8E33]", hex: "#4FA847", borderHex: "#3A8E33", textColor: "#FFFFFF" },
+  electric: { bg: "bg-[#E5C522]", text: "text-slate-950", border: "border-[#C9A90F]", hex: "#E5C522", borderHex: "#C9A90F", textColor: "#0F172A" },
+  ice: { bg: "bg-[#55BFB0]", text: "text-slate-950", border: "border-[#3DA596]", hex: "#55BFB0", borderHex: "#3DA596", textColor: "#0F172A" },
+  fighting: { bg: "bg-[#C4324F]", text: "text-white", border: "border-[#A31E39]", hex: "#C4324F", borderHex: "#A31E39", textColor: "#FFFFFF" },
+  poison: { bg: "bg-[#A74DBF]", text: "text-white", border: "border-[#8933A0]", hex: "#A74DBF", borderHex: "#8933A0", textColor: "#FFFFFF" },
+  ground: { bg: "bg-[#C96B3B]", text: "text-white", border: "border-[#A85124]", hex: "#C96B3B", borderHex: "#A85124", textColor: "#FFFFFF" },
+  flying: { bg: "bg-[#7E9FE0]", text: "text-white", border: "border-[#5E81C4]", hex: "#7E9FE0", borderHex: "#5E81C4", textColor: "#FFFFFF" },
+  psychic: { bg: "bg-[#EE535C]", text: "text-white", border: "border-[#CE353E]", hex: "#EE535C", borderHex: "#CE353E", textColor: "#FFFFFF" },
+  bug: { bg: "bg-[#80A820]", text: "text-white", border: "border-[#648812]", hex: "#80A820", borderHex: "#648812", textColor: "#FFFFFF" },
+  rock: { bg: "bg-[#B0A16D]", text: "text-slate-950", border: "border-[#918351]", hex: "#B0A16D", borderHex: "#918351", textColor: "#0F172A" },
+  ghost: { bg: "bg-[#5864B0]", text: "text-white", border: "border-[#3E4A94]", hex: "#5864B0", borderHex: "#3E4A94", textColor: "#FFFFFF" },
+  dragon: { bg: "bg-[#0C69C8]", text: "text-white", border: "border-[#084D94]", hex: "#0C69C8", borderHex: "#084D94", textColor: "#FFFFFF" },
+  steel: { bg: "bg-[#4B8593]", text: "text-white", border: "border-[#326976]", hex: "#4B8593", borderHex: "#326976", textColor: "#FFFFFF" },
+  dark: { bg: "bg-[#5B4739]", text: "text-white", border: "border-[#3F2F24]", hex: "#5B4739", borderHex: "#3F2F24", textColor: "#FFFFFF" },
+  fairy: { bg: "bg-[#DF75D6]", text: "text-slate-950", border: "border-[#BE54B5]", hex: "#DF75D6", borderHex: "#BE54B5", textColor: "#0F172A" },
+  stellar: { bg: "bg-[#3B7396]", text: "text-white", border: "border-[#255675]", hex: "#3B7396", borderHex: "#255675", textColor: "#FFFFFF" },
 };
 
 export const STATUS_COLORS = {
