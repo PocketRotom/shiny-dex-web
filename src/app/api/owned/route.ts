@@ -84,18 +84,25 @@ export async function POST(request: Request) {
     );
   }
 
+  const isEvent = Boolean(
+    isEventDistribution ||
+    status === "event" ||
+    trainerId === 0 ||
+    trainerId === "0"
+  );
+
   const data = {
     pokemonId,
-    trainerId: trainerId ? parseInt(String(trainerId), 10) : null,
+    trainerId: trainerId != null && trainerId !== "" ? parseInt(String(trainerId), 10) : null,
     customTrainerName: customTrainerName || null,
-    gameId: gameId ? parseInt(String(gameId), 10) : null,
-    status: status || "good",
+    gameId: gameId != null && gameId !== "" ? parseInt(String(gameId), 10) : null,
+    status: status || (isEvent ? "event" : "good"),
     nickname: nickname || null,
     dateObtained: dateObtained ? new Date(dateObtained) : null,
     notes: notes || null,
-    isEventDistribution: !!isEventDistribution,
-    boxNumber: boxNumber ? parseInt(String(boxNumber), 10) : null,
-    boxSlot: boxSlot ? parseInt(String(boxSlot), 10) : null,
+    isEventDistribution: isEvent,
+    boxNumber: boxNumber != null && boxNumber !== "" ? parseInt(String(boxNumber), 10) : null,
+    boxSlot: boxSlot != null && boxSlot !== "" ? parseInt(String(boxSlot), 10) : null,
   };
 
   try {
