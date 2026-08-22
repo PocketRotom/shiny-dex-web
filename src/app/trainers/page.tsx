@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Trainer } from "@/lib/types";
 import { TrainerModal } from "@/components/modals/TrainerModal";
 import { useShinyDex } from "@/context/ShinyDexContext";
@@ -10,6 +10,26 @@ export default function TrainersPage() {
   const { trainers, games, loading, createTrainer, updateTrainer, deleteTrainer } = useShinyDex();
   const [selectedTrainer, setSelectedTrainer] = useState<Trainer | null>(null);
   const [showModal, setShowModal] = useState(false);
+
+  // Filter out system default trainers (id <= 0) and sort by most recent game first
+  const userTrainers = useMemo(() => {
+    return trainers
+      .filter((t) => t.id > 0)
+      .sort((a, b) => {
+        const orderA = a.game?.sortOrder ?? -999;
+        const orderB = b.game?.sortOrder ?? -999;
+        if (orderB !== orderA) return orderB - orderA;
+        const genA = a.game?.generation ?? 0;
+        const genB = b.game?.generation ?? 0;
+        if (genB !== genA) return genB - genA;
+        return a.name.localeCompare(b.name);
+      });
+  }, [trainers]);
+
+  // Sort games reference by most recent game first
+  const sortedGames = useMemo(() => {
+    return [...games].sort((a, b) => (b.sortOrder ?? 0) - (a.sortOrder ?? 0));
+  }, [games]);
 
   const handleSaveTrainer = async (data: Partial<Trainer>) => {
     if (data.id) {
@@ -61,7 +81,7 @@ export default function TrainersPage() {
           <Loader2 className="w-8 h-8 text-amber-500 animate-spin mb-2" />
           <span className="text-sm font-semibold text-slate-500">Loading trainers...</span>
         </div>
-      ) : trainers.length === 0 ? (
+      ) : userTrainers.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6">
           <Users className="w-12 h-12 text-slate-400 mx-auto mb-3" />
           <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">No Trainers Registered</h3>
@@ -80,7 +100,7 @@ export default function TrainersPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {trainers.map((t) => (
+          {userTrainers.map((t) => (
             <div
               key={t.id}
               className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
@@ -159,7 +179,7 @@ export default function TrainersPage() {
         </h2>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {games.map((g) => (
+          {sortedGames.map((g) => (
             <div
               key={g.id}
               className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 flex flex-col justify-between"

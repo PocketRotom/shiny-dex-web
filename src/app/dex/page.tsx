@@ -107,28 +107,48 @@ export default function DexPage() {
       // 5. Trainer (OT) filter
       if (filterTrainer) {
         if (!isOwned) return false;
-        const otName = (owned.trainer?.name || owned.customTrainerName || "").trim().toLowerCase();
-        const isEvent = owned.isEventDistribution || owned.status === "event";
+        const isEvent = owned.isEventDistribution || owned.status === "event" || owned.trainerId === 0;
 
-        if (deferredTrainer === "others") {
+        if (deferredTrainer === "-1" || deferredTrainer === "others") {
           if (isEvent) return false;
+          if (owned.trainerId === -1 || owned.status === "not_mine") return true;
+          const otName = (owned.trainer?.name || owned.customTrainerName || "").trim().toLowerCase();
           const isUserTrainer = userTrainerNames.has(otName);
-          // Return false if it belongs to one of the user's primary trainers with good/meh status
-          if (isUserTrainer && owned.status !== "not_mine") return false;
-        } else if (deferredTrainer === "event") {
+          if (isUserTrainer) return false;
+          return !!owned.customTrainerName;
+        } else if (deferredTrainer === "0" || deferredTrainer === "event") {
           if (!isEvent) return false;
-        } else if (otName !== deferredTrainer.toLowerCase()) {
-          return false;
+        } else {
+          const selectedTrainer = trainers.find(
+            (t) => String(t.id) === deferredTrainer || t.name.toLowerCase() === deferredTrainer.toLowerCase()
+          );
+
+          if (selectedTrainer) {
+            if (owned.trainerId != null && owned.trainerId === selectedTrainer.id) {
+              // Direct match
+            } else {
+              const otName = (owned.trainer?.name || owned.customTrainerName || "").trim().toLowerCase();
+              const otTid = (owned.trainer?.trainerIdCode || "").trim();
+              const targetName = selectedTrainer.name.trim().toLowerCase();
+              const targetTid = (selectedTrainer.trainerIdCode || "").trim();
+
+              if (otName !== targetName) return false;
+              if (targetTid && otTid && otTid !== targetTid) return false;
+            }
+          } else {
+            const otName = (owned.trainer?.name || owned.customTrainerName || "").trim().toLowerCase();
+            if (otName !== deferredTrainer.toLowerCase()) return false;
+          }
         }
       }
 
       // 6. Origin Game filter
       if (filterGame) {
         if (!isOwned) return false;
-        const gName = (owned.game?.abbreviation || owned.customGameName || "").toLowerCase();
+        const gName = (owned.game?.abbreviation || "").toLowerCase();
         const targetGame = deferredGame.toLowerCase();
         if (targetGame === "xy/oras" || targetGame === "oras" || targetGame === "xy") {
-          if (!gName.includes("xy") && !gName.includes("oras")) return false;
+          if (!gName.includes("xy") && !gName.includes("oras") && gName !== "or" && gName !== "as" && gName !== "x" && gName !== "y") return false;
         } else if (gName !== targetGame) {
           return false;
         }
@@ -357,9 +377,9 @@ export default function DexPage() {
                           {isOwned ? (
                             <div>
                               <span className="font-bold">{owned.trainer?.name || owned.customTrainerName || "—"}</span>
-                              {(owned.trainer?.trainerIdCode || owned.customTrainerIdCode) && (
+                              {owned.trainer?.trainerIdCode && (
                                 <span className="text-slate-400 text-[10px] block">
-                                  #{owned.trainer?.trainerIdCode || owned.customTrainerIdCode}
+                                  #{owned.trainer?.trainerIdCode}
                                 </span>
                               )}
                             </div>
@@ -370,7 +390,7 @@ export default function DexPage() {
                         <td className="py-2.5 px-4 text-xs font-bold text-slate-700 dark:text-slate-300">
                           {isOwned ? (
                             <span className="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-[11px]">
-                              {owned.game?.abbreviation || owned.customGameName || "—"}
+                              {owned.game?.abbreviation || "—"}
                             </span>
                           ) : (
                             "—"

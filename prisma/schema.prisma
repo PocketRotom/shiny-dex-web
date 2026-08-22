@@ -52,7 +52,6 @@ model Trainer {
   gameId        Int?
   game          Game?          @relation(fields: [gameId], references: [id], onDelete: SetNull)
   trainerIdCode String?
-  isUserTrainer Boolean        @default(true)
   ownedPokemon  OwnedPokemon[]
   createdAt     DateTime       @default(now())
 
@@ -66,10 +65,8 @@ model OwnedPokemon {
   trainerId           Int?
   trainer             Trainer?  @relation(fields: [trainerId], references: [id], onDelete: SetNull)
   customTrainerName   String?
-  customTrainerIdCode String?
   gameId              Int?
   game                Game?     @relation(fields: [gameId], references: [id], onDelete: SetNull)
-  customGameName      String?
   status              String    @default("good") // good, meh, not_mine, event
   nickname            String?
   dateObtained        DateTime?

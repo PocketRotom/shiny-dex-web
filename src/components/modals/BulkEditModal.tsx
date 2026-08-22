@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Pokemon, OwnedPokemon, Trainer, Game, DexFilterState } from "@/lib/types";
+import { Pokemon, OwnedPokemon, Trainer, Game, DexFilterState, TRAINER_OTHERS_ID, TRAINER_EVENT_ID } from "@/lib/types";
 import { ALL_POKEMON } from "@/lib/pokemonData";
 import { formatStatusLabel } from "@/lib/colors";
 import { X, Sparkles, AlertCircle, Check, Loader2, Edit3 } from "lucide-react";
@@ -100,17 +100,15 @@ export function BulkEditModal({
     }
 
     if (newTrainerId !== "no_change") {
-      if (newTrainerId === "none") {
-        updates.trainerId = null;
+      if (newTrainerId === "none" || newTrainerId === "-1") {
+        updates.trainerId = TRAINER_OTHERS_ID;
         updates.customTrainerName = null;
-        updates.customTrainerIdCode = null;
+      } else if (newTrainerId === "0") {
+        updates.trainerId = TRAINER_EVENT_ID;
+        updates.customTrainerName = null;
       } else {
-        const trainer = trainers.find((t) => String(t.id) === newTrainerId);
-        if (trainer) {
-          updates.trainerId = trainer.id;
-          updates.customTrainerName = trainer.name;
-          updates.customTrainerIdCode = trainer.trainerIdCode || null;
-        }
+        updates.trainerId = parseInt(newTrainerId, 10);
+        updates.customTrainerName = null;
       }
       hasChanges = true;
     }
@@ -118,12 +116,10 @@ export function BulkEditModal({
     if (newGameId !== "no_change") {
       if (newGameId === "none") {
         updates.gameId = null;
-        updates.customGameName = null;
       } else {
         const game = games.find((g) => String(g.id) === newGameId);
         if (game) {
           updates.gameId = game.id;
-          updates.customGameName = game.abbreviation;
         }
       }
       hasChanges = true;
@@ -322,13 +318,16 @@ export function BulkEditModal({
               >
                 <option value="no_change">-- Keep Existing Trainer --</option>
                 <optgroup label="Saved Trainer Profiles">
-                  {trainers.map((t) => (
+                  {trainers.filter((t) => t.id > 0).map((t) => (
                     <option key={t.id} value={String(t.id)}>
                       OT: {t.name} {t.trainerIdCode ? `(#${t.trainerIdCode})` : ""} {t.game ? `[${t.game.name}]` : ""}
                     </option>
                   ))}
                 </optgroup>
-                <option value="none">Clear Trainer (Set to Unknown)</option>
+                <optgroup label="Special Options">
+                  <option value="-1">Others / Unknown Trainer (ID: -1)</option>
+                  <option value="0">Event / Distribution (ID: 0)</option>
+                </optgroup>
               </select>
             </div>
 

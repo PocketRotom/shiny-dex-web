@@ -36,10 +36,10 @@ export const DexCard = React.memo(function DexCard({
     ? owned.trainer?.name || owned.customTrainerName || ""
     : "";
   const trainerIdCode = isOwned
-    ? owned.trainer?.trainerIdCode || owned.customTrainerIdCode || ""
+    ? owned.trainer?.trainerIdCode || ""
     : "";
   const gameName = isOwned
-    ? owned.game?.abbreviation || owned.customGameName || ""
+    ? owned.game?.abbreviation || ""
     : "";
 
   return (

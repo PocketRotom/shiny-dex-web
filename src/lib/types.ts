@@ -53,13 +53,15 @@ export interface Game {
   sortOrder: number;
 }
 
+export const TRAINER_OTHERS_ID = -1;
+export const TRAINER_EVENT_ID = 0;
+
 export interface Trainer {
   id: number;
   name: string;
   gameId?: number | null;
   game?: Game | null;
   trainerIdCode?: string | null;
-  isUserTrainer: boolean;
   shinyCount?: number;
 }
 
@@ -70,10 +72,8 @@ export interface OwnedPokemon {
   trainerId?: number | null;
   trainer?: Trainer | null;
   customTrainerName?: string | null;
-  customTrainerIdCode?: string | null;
   gameId?: number | null;
   game?: Game | null;
-  customGameName?: string | null;
   status: "good" | "meh" | "not_mine" | "event";
   nickname?: string | null;
   dateObtained?: string | Date | null;
