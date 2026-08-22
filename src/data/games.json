@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "name": "X and Y / Omega Ruby and Alpha Sapphire",
+    "abbreviation": "XY/ORAS",
+    "generation": 6,
+    "console": "3DS",
+    "color": "#0284c7",
+    "isMainGame": true,
+    "sortOrder": 1
+  },
+  {
+    "id": 2,
+    "name": "Sun and Moon / Ultra Sun and Ultra Moon",
+    "abbreviation": "SM",
+    "generation": 7,
+    "console": "3DS",
+    "color": "#f59e0b",
+    "isMainGame": true,
+    "sortOrder": 2
+  },
+  {
+    "id": 3,
+    "name": "Let's Go, Pikachu! and Let's Go, Eevee!",
+    "abbreviation": "LGO",
+    "generation": 7,
+    "console": "Switch",
+    "color": "#eab308",
+    "isMainGame": true,
+    "sortOrder": 3
+  },
+  {
+    "id": 4,
+    "name": "Sword and Shield",
+    "abbreviation": "SS",
+    "generation": 8,
+    "console": "Switch",
+    "color": "#06b6d4",
+    "isMainGame": true,
+    "sortOrder": 4
+  },
+  {
+    "id": 5,
+    "name": "Brilliant Diamond and Shining Pearl",
+    "abbreviation": "BDSP",
+    "generation": 8,
+    "console": "Switch",
+    "color": "#3b82f6",
+    "isMainGame": true,
+    "sortOrder": 5
+  },
+  {
+    "id": 6,
+    "name": "Legends: Arceus",
+    "abbreviation": "PLA",
+    "generation": 8,
+    "console": "Switch",
+    "color": "#6366f1",
+    "isMainGame": true,
+    "sortOrder": 6
+  },
+  {
+    "id": 7,
+    "name": "Scarlet and Violet",
+    "abbreviation": "SV",
+    "generation": 9,
+    "console": "Switch",
+    "color": "#ef4444",
+    "isMainGame": true,
+    "sortOrder": 7
+  },
+  {
+    "id": 8,
+    "name": "Legends: Z-A",
+    "abbreviation": "LZA",
+    "generation": 9,
+    "console": "Switch",
+    "color": "#10b981",
+    "isMainGame": true,
+    "sortOrder": 8
+  },
+  {
+    "id": 9,
+    "name": "Pok\u00e9mon GO",
+    "abbreviation": "GO",
+    "generation": 0,
+    "console": "Mobile",
+    "color": "#8b5cf6",
+    "isMainGame": false,
+    "sortOrder": 9
+  }
+]

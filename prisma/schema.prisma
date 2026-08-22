@@ -1,0 +1,94 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Pokemon {
+  id              String         @id
+  dexNumber       Int
+  name            String
+  slug            String
+  type1           String
+  type2           String?
+  generation      Int
+  hp              Int            @default(0)
+  attack          Int            @default(0)
+  defense         Int            @default(0)
+  spAttack        Int            @default(0)
+  spDefense       Int            @default(0)
+  speed           Int            @default(0)
+  spriteUrl       String         @db.Text
+  shinySpriteUrl  String         @db.Text
+  isShinyLocked   Boolean        @default(false)
+  isForm          Boolean        @default(false)
+  formName        String?
+  isUnobtainable  Boolean        @default(false)
+  owned           OwnedPokemon[]
+
+  @@index([dexNumber])
+  @@index([generation])
+}
+
+model Game {
+  id           Int            @id @default(autoincrement())
+  name         String
+  abbreviation String         @unique
+  generation   Int
+  console      String
+  color        String?
+  isMainGame   Boolean        @default(true)
+  sortOrder    Int            @default(0)
+  trainers     Trainer[]
+  ownedPokemon OwnedPokemon[]
+}
+
+model Trainer {
+  id            Int            @id @default(autoincrement())
+  name          String
+  gameId        Int?
+  game          Game?          @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  trainerIdCode String?
+  isUserTrainer Boolean        @default(true)
+  ownedPokemon  OwnedPokemon[]
+  createdAt     DateTime       @default(now())
+
+  @@index([name])
+}
+
+model OwnedPokemon {
+  id                  String    @id @default(cuid())
+  pokemonId           String
+  pokemon             Pokemon   @relation(fields: [pokemonId], references: [id], onDelete: Cascade)
+  trainerId           Int?
+  trainer             Trainer?  @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  customTrainerName   String?
+  customTrainerIdCode String?
+  gameId              Int?
+  game                Game?     @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  customGameName      String?
+  status              String    @default("good") // good, meh, not_mine, event
+  nickname            String?
+  dateObtained        DateTime?
+  notes               String?   @db.Text
+  isEventDistribution Boolean   @default(false)
+  boxNumber           Int?
+  boxSlot             Int?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([pokemonId])
+  @@index([trainerId])
+  @@index([gameId])
+  @@index([status])
+}
+
+model AppConfig {
+  key         String   @id
+  value       String   @db.Text
+  description String?
+  updatedAt   DateTime @updatedAt
+}
