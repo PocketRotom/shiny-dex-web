@@ -42,20 +42,38 @@ export function PokemonModal({
     if (!isOpen || !pokemon) return;
 
     if (existingOwned) {
-      setStatus(existingOwned.status || (existingOwned.isEventDistribution ? "event" : "good"));
-      if (existingOwned.trainerId === TRAINER_OTHERS_ID || existingOwned.trainerId === -1) {
-        setTrainerId("-1");
-        setCustomTrainerName("");
-      } else if (existingOwned.trainerId === TRAINER_EVENT_ID || existingOwned.trainerId === 0) {
+      const isEv = Boolean(
+        existingOwned.isEventDistribution ||
+        existingOwned.status === "event" ||
+        existingOwned.trainerId === TRAINER_EVENT_ID ||
+        existingOwned.trainerId === 0
+      );
+      const isOthers = Boolean(
+        !isEv && (
+          existingOwned.status === "not_mine" ||
+          existingOwned.trainerId === TRAINER_OTHERS_ID ||
+          existingOwned.trainerId === -1
+        )
+      );
+
+      if (isEv) {
+        setStatus("event");
         setTrainerId("0");
         setCustomTrainerName("");
-      } else if (existingOwned.trainerId != null) {
+      } else if (isOthers) {
+        setStatus(existingOwned.status || "not_mine");
+        setTrainerId("-1");
+        setCustomTrainerName("");
+      } else if (existingOwned.trainerId != null && existingOwned.trainerId > 0) {
+        setStatus(existingOwned.status || "good");
         setTrainerId(String(existingOwned.trainerId));
         setCustomTrainerName("");
       } else if (existingOwned.customTrainerName) {
+        setStatus(existingOwned.status || "good");
         setTrainerId("custom");
         setCustomTrainerName(existingOwned.customTrainerName);
       } else {
+        setStatus(existingOwned.status || "good");
         setTrainerId("-1");
         setCustomTrainerName("");
       }
@@ -100,26 +118,28 @@ export function PokemonModal({
       let resolvedTrainerId: number | null = null;
       let resolvedCustomTrainerName: string | null = null;
 
-      if (trainerId === "-1" || trainerId === "others") {
-        resolvedTrainerId = TRAINER_OTHERS_ID;
-        resolvedCustomTrainerName = null;
-      } else if (trainerId === "0" || trainerId === "event") {
+      if (trainerId === "0" || trainerId === "event" || status === "event") {
         resolvedTrainerId = TRAINER_EVENT_ID;
+        resolvedCustomTrainerName = null;
+      } else if (trainerId === "-1" || trainerId === "others" || status === "not_mine") {
+        resolvedTrainerId = TRAINER_OTHERS_ID;
         resolvedCustomTrainerName = null;
       } else if (trainerId === "custom") {
         resolvedTrainerId = null;
         resolvedCustomTrainerName = customTrainerName.trim() || "Unknown";
-      } else if (trainerId) {
+      } else if (trainerId != null && trainerId !== "") {
         resolvedTrainerId = parseInt(trainerId, 10);
         resolvedCustomTrainerName = null;
       }
 
+      const isEv = status === "event" || resolvedTrainerId === TRAINER_EVENT_ID;
+
       const payload: Partial<OwnedPokemon> = {
         pokemonId: pokemon.id,
-        status,
-        isEventDistribution: status === "event" || resolvedTrainerId === TRAINER_EVENT_ID,
-        trainerId: resolvedTrainerId,
-        customTrainerName: resolvedCustomTrainerName,
+        status: isEv ? "event" : status,
+        isEventDistribution: isEv,
+        trainerId: isEv ? TRAINER_EVENT_ID : resolvedTrainerId,
+        customTrainerName: isEv ? null : resolvedCustomTrainerName,
         gameId: gameId ? parseInt(gameId, 10) : null,
         nickname: nickname.trim() || null,
         dateObtained: dateObtained ? new Date(dateObtained) : null,
@@ -236,7 +256,25 @@ export function PokemonModal({
                 <button
                   type="button"
                   key={opt.id}
-                  onClick={() => setStatus(opt.id as any)}
+                  onClick={() => {
+                    const newStatus = opt.id as any;
+                    setStatus(newStatus);
+                    if (newStatus === "event") {
+                      setTrainerId("0");
+                      setCustomTrainerName("");
+                    } else if (newStatus === "not_mine") {
+                      setTrainerId("-1");
+                      setCustomTrainerName("");
+                    } else if (trainerId === "0" || trainerId === "-1") {
+                      const userTrainers = trainers.filter((t) => t.id > 0);
+                      if (userTrainers.length > 0) {
+                        setTrainerId(String(userTrainers[0].id));
+                        if (userTrainers[0].gameId) {
+                          setGameId(String(userTrainers[0].gameId));
+                        }
+                      }
+                    }
+                  }}
                   className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all text-center ${
                     status === opt.id
                       ? `${opt.color} ring-2 ring-amber-400/50 shadow-sm`
@@ -260,6 +298,13 @@ export function PokemonModal({
               onChange={(e) => {
                 const val = e.target.value;
                 setTrainerId(val);
+                if (val === "0") {
+                  setStatus("event");
+                } else if (val === "-1") {
+                  setStatus("not_mine");
+                } else if (status === "event" || status === "not_mine") {
+                  setStatus("good");
+                }
                 const found = trainers.find((t) => String(t.id) === val);
                 if (found?.gameId) {
                   setGameId(String(found.gameId));

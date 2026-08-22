@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     const dataToUpdate: any = {};
     if (updates.status !== undefined) dataToUpdate.status = updates.status;
     if (updates.trainerId !== undefined) {
-      const tid = updates.trainerId ? parseInt(String(updates.trainerId), 10) : null;
+      const tid = updates.trainerId != null && updates.trainerId !== "" ? parseInt(String(updates.trainerId), 10) : null;
       dataToUpdate.trainerId = tid;
       dataToUpdate.customTrainerName = null;
     } else if (updates.customTrainerName !== undefined) {
@@ -70,12 +70,12 @@ export async function POST(request: Request) {
     }
 
     if (updates.gameId !== undefined) {
-      const gid = updates.gameId ? parseInt(String(updates.gameId), 10) : null;
+      const gid = updates.gameId != null && updates.gameId !== "" ? parseInt(String(updates.gameId), 10) : null;
       dataToUpdate.gameId = gid;
     }
 
     if (updates.isEventDistribution !== undefined) {
-      dataToUpdate.isEventDistribution = !!updates.isEventDistribution;
+      dataToUpdate.isEventDistribution = Boolean(updates.isEventDistribution);
     }
 
     try {
