@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#090d16" />
+    </radialGradient>
+
+    <!-- Border Accent Gradient -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="50%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+
+    <!-- Sparkle Gold Gradient -->
+    <linearGradient id="sparkleGold" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#fef08a" />
+      <stop offset="60%" stop-color="#fcd34d" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <!-- Sparkle Glow Effect -->
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12" result="blur1" />
+      <feGaussianBlur stdDeviation="6" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur1" />
+        <feMergeNode in="blur2" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full Bleed App Icon Background -->
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Subtle Outer Edge Border Accent -->
+  <rect x="8" y="8" width="496" height="496" rx="100" stroke="url(#borderGrad)" stroke-width="12" opacity="0.85" />
+
+  <!-- Big Glowing Shiny Sparkles (Filling 75% of Canvas) -->
+  <g filter="url(#softGlow)">
+    <!-- 1. Central Massive 4-Point Shiny Star -->
+    <path
+      d="M256 50 C256 165, 165 256, 50 256 C165 256, 256 347, 256 462 C256 347, 347 256, 462 256 C347 256, 256 165, 256 50 Z"
+      fill="url(#sparkleGold)"
+    />
+
+    <!-- Inner Core Highlight for 3D depth -->
+    <path
+      d="M256 110 C256 195, 195 256, 110 256 C195 256, 256 317, 256 402 C256 317, 317 256, 402 256 C317 256, 256 195, 256 110 Z"
+      fill="#ffffff"
+      opacity="0.45"
+    />
+
+    <!-- 2. Top-Right Sparkle -->
+    <path
+      d="M395 65 C395 105, 360 135, 325 135 C360 135, 395 165, 395 205 C395 165, 430 135, 465 135 C430 135, 395 105, 395 65 Z"
+      fill="#fef08a"
+    />
+
+    <!-- 3. Bottom-Left Sparkle -->
+    <path
+      d="M125 340 C125 368, 100 388, 75 388 C100 388, 125 408, 125 436 C125 408, 150 388, 175 388 C150 388, 125 368, 125 340 Z"
+      fill="#fde047"
+    />
+  </g>
+</svg>
