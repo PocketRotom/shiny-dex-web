@@ -25,11 +25,7 @@ logs/
 *.pem
 
 # Data & spreadsheets
-*.xlsx
-*.xls
-*.csv
 _Shinies.xlsx
-~$*.xlsx
 
 # IDEs and editors
 .vscode/
