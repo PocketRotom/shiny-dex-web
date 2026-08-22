@@ -10,27 +10,41 @@ async function main() {
   // Seed Games
   console.log(`Seeding ${gamesList.length} games...`);
   for (const game of gamesList) {
-    await prisma.game.upsert({
-      where: { abbreviation: game.abbreviation },
-      update: {
-        name: game.name,
-        generation: game.generation,
-        console: game.console,
-        color: game.color,
-        isMainGame: game.isMainGame,
-        sortOrder: game.sortOrder,
-      },
-      create: {
-        id: game.id,
-        name: game.name,
-        abbreviation: game.abbreviation,
-        generation: game.generation,
-        console: game.console,
-        color: game.color,
-        isMainGame: game.isMainGame,
-        sortOrder: game.sortOrder,
+    const existing = await prisma.game.findFirst({
+      where: {
+        OR: [
+          { abbreviation: game.abbreviation },
+          { name: game.name },
+        ],
       },
     });
+
+    if (existing) {
+      await prisma.game.update({
+        where: { id: existing.id },
+        data: {
+          name: game.name,
+          abbreviation: game.abbreviation,
+          generation: game.generation,
+          console: game.console,
+          color: game.color,
+          isMainGame: game.isMainGame,
+          sortOrder: game.sortOrder,
+        },
+      });
+    } else {
+      await prisma.game.create({
+        data: {
+          name: game.name,
+          abbreviation: game.abbreviation,
+          generation: game.generation,
+          console: game.console,
+          color: game.color,
+          isMainGame: game.isMainGame,
+          sortOrder: game.sortOrder,
+        },
+      });
+    }
   }
 
   // Seed Pokémon
@@ -80,6 +94,38 @@ async function main() {
         isUnobtainable: p.isUnobtainable,
       },
     });
+  }
+
+  // Seed System Trainers (Others / Unknown = -1, Event / Distribution = 0)
+  console.log("Seeding system default trainers (-1 and 0)...");
+  try {
+    await prisma.$executeRawUnsafe(`SET SESSION sql_mode = CONCAT(@@sql_mode, ',NO_AUTO_VALUE_ON_ZERO')`);
+    await prisma.$executeRawUnsafe(`
+      INSERT INTO Trainer (id, name, createdAt) 
+      VALUES (-1, 'Others / Unknown', NOW()) 
+      ON DUPLICATE KEY UPDATE name = 'Others / Unknown'
+    `);
+    await prisma.$executeRawUnsafe(`
+      INSERT INTO Trainer (id, name, createdAt) 
+      VALUES (0, 'Event / Distribution', NOW()) 
+      ON DUPLICATE KEY UPDATE name = 'Event / Distribution'
+    `);
+  } catch (err) {
+    console.warn("Could not seed system trainers via raw query, trying Prisma fallback:", err);
+    try {
+      await prisma.trainer.upsert({
+        where: { id: -1 },
+        update: { name: "Others / Unknown" },
+        create: { id: -1, name: "Others / Unknown" },
+      });
+      await prisma.trainer.upsert({
+        where: { id: 0 },
+        update: { name: "Event / Distribution" },
+        create: { id: 0, name: "Event / Distribution" },
+      });
+    } catch (e) {
+      // Ignore if database does not allow manual ID 0
+    }
   }
 
   // Seed App Configurations

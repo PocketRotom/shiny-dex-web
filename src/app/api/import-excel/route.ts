@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, isDatabaseConnected } from "@/lib/db";
 import { parseShiniesExcel } from "@/lib/excelParser";
+import { getGameByAbbreviation } from "@/lib/pokemonData";
 import * as path from "path";
 import * as fs from "fs";
 
@@ -47,19 +48,26 @@ export async function POST(request: Request) {
     // Upsert Games and Trainers into DB
     const games = await prisma.game.findMany();
     const gameByAbbr = new Map(games.map((g) => [g.abbreviation.toUpperCase(), g]));
+    const gameById = new Map(games.map((g) => [g.id, g]));
 
-    const resolveGame = (abbr: string) => {
+    const resolveDbGame = (abbr: string) => {
       if (!abbr) return null;
       const clean = abbr.trim().toUpperCase();
       if (gameByAbbr.has(clean)) return gameByAbbr.get(clean)!;
-      if (clean === "XY" || clean === "ORAS") return gameByAbbr.get("XY/ORAS") || null;
+      const staticGame = getGameByAbbreviation(clean);
+      if (staticGame && gameByAbbr.has(staticGame.abbreviation.toUpperCase())) {
+        return gameByAbbr.get(staticGame.abbreviation.toUpperCase())!;
+      }
+      if (staticGame && gameById.has(staticGame.id)) {
+        return gameById.get(staticGame.id)!;
+      }
       return null;
     };
 
     const trainerMap = new Map<string, number>();
 
     for (const t of trainers) {
-      const matchedGame = resolveGame(t.game);
+      const matchedGame = resolveDbGame(t.game);
       let trainer = await prisma.trainer.findFirst({
         where: {
           name: t.name,
@@ -74,7 +82,6 @@ export async function POST(request: Request) {
             name: t.name,
             trainerIdCode: t.trainerIdCode || null,
             gameId: matchedGame ? matchedGame.id : null,
-            isUserTrainer: true,
           },
         });
       }
@@ -95,17 +102,33 @@ export async function POST(request: Request) {
     // Upsert Shinies
     let imported = 0;
     for (const s of shinies) {
-      const matchedGame = resolveGame(s.gameAbbr);
-      let trainerId: number | null =
-        trainerMap.get(`${s.trainerName.toLowerCase()}_${s.gameAbbr.toLowerCase()}`) ?? null;
-      if (!trainerId && (s.gameAbbr.toLowerCase().includes("xy") || s.gameAbbr.toLowerCase().includes("oras"))) {
-        trainerId =
-          trainerMap.get(`${s.trainerName.toLowerCase()}_oras`) ??
-          trainerMap.get(`${s.trainerName.toLowerCase()}_xy`) ??
-          null;
-      }
-      if (!trainerId) {
-        trainerId = trainerMap.get(s.trainerName.toLowerCase()) ?? null;
+      const matchedGame = resolveDbGame(s.gameAbbr);
+      let resolvedTrainerId: number | null = null;
+      let resolvedCustomTrainerName: string | null = null;
+
+      if (s.isEvent || s.status === "event") {
+        resolvedTrainerId = 0; // Event / Distribution
+      } else if (s.status === "not_mine" || s.trainerName.toLowerCase().includes("other") || s.trainerName.toLowerCase().includes("unknown")) {
+        resolvedTrainerId = -1; // Others / Unknown
+      } else {
+        let trainerId: number | null =
+          trainerMap.get(`${s.trainerName.toLowerCase()}_${s.gameAbbr.toLowerCase()}`) ?? null;
+        if (!trainerId && (s.gameAbbr.toLowerCase().includes("xy") || s.gameAbbr.toLowerCase().includes("oras"))) {
+          trainerId =
+            trainerMap.get(`${s.trainerName.toLowerCase()}_oras`) ??
+            trainerMap.get(`${s.trainerName.toLowerCase()}_xy`) ??
+            null;
+        }
+        if (!trainerId) {
+          trainerId = trainerMap.get(s.trainerName.toLowerCase()) ?? null;
+        }
+
+        if (trainerId) {
+          resolvedTrainerId = trainerId;
+        } else {
+          resolvedTrainerId = null;
+          resolvedCustomTrainerName = s.trainerName;
+        }
       }
 
       const existing = await prisma.ownedPokemon.findFirst({
@@ -114,13 +137,11 @@ export async function POST(request: Request) {
 
       const data = {
         pokemonId: s.pokemonId,
-        trainerId,
-        customTrainerName: trainerId ? null : s.trainerName,
-        customTrainerIdCode: s.trainerIdCode || null,
+        trainerId: resolvedTrainerId,
+        customTrainerName: resolvedCustomTrainerName,
         gameId: matchedGame ? matchedGame.id : null,
-        customGameName: matchedGame ? null : s.gameAbbr,
         status: s.status,
-        isEventDistribution: s.isEvent,
+        isEventDistribution: s.isEvent || resolvedTrainerId === 0,
         boxNumber: s.boxNumber,
         boxSlot: s.boxSlot,
       };

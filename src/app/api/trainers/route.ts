@@ -19,7 +19,6 @@ function getFallbackTrainers() {
         id: idx + 1,
         name: t.name,
         trainerIdCode: t.trainerIdCode,
-        isUserTrainer: true,
         game: {
           id: idx + 1,
           name: t.game,
@@ -49,10 +48,20 @@ export async function GET() {
       orderBy: { name: "asc" },
     });
 
-    const formatted = trainers.map((t) => ({
-      ...t,
-      shinyCount: t._count.ownedPokemon,
-    }));
+    const formatted = trainers
+      .map((t) => ({
+        ...t,
+        shinyCount: t._count.ownedPokemon,
+      }))
+      .sort((a, b) => {
+        const orderA = a.game?.sortOrder ?? -999;
+        const orderB = b.game?.sortOrder ?? -999;
+        if (orderB !== orderA) return orderB - orderA;
+        const genA = a.game?.generation ?? 0;
+        const genB = b.game?.generation ?? 0;
+        if (genB !== genA) return genB - genA;
+        return a.name.localeCompare(b.name);
+      });
 
     return NextResponse.json({ success: true, data: formatted });
   } catch (error: any) {
@@ -64,7 +73,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, gameId, trainerIdCode, isUserTrainer } = body;
+    const { name, gameId, trainerIdCode } = body;
 
     if (!name?.trim()) {
       return NextResponse.json(
@@ -79,7 +88,6 @@ export async function POST(request: Request) {
           name: name.trim(),
           gameId: gameId ? parseInt(String(gameId), 10) : null,
           trainerIdCode: trainerIdCode ? String(trainerIdCode).trim() : null,
-          isUserTrainer: isUserTrainer ?? true,
         },
         include: { game: true },
       });
@@ -91,7 +99,6 @@ export async function POST(request: Request) {
         id: fallback.length + 1,
         name: name.trim(),
         trainerIdCode: trainerIdCode || null,
-        isUserTrainer: isUserTrainer ?? true,
         gameId: gameId ? parseInt(String(gameId), 10) : null,
         shinyCount: 0,
       };
@@ -111,7 +118,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const body = await request.json();
-    const { id, name, gameId, trainerIdCode, isUserTrainer } = body;
+    const { id, name, gameId, trainerIdCode } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -127,7 +134,6 @@ export async function PUT(request: Request) {
           name: name?.trim(),
           gameId: gameId ? parseInt(String(gameId), 10) : null,
           trainerIdCode: trainerIdCode ? String(trainerIdCode).trim() : null,
-          isUserTrainer: isUserTrainer ?? true,
         },
         include: { game: true },
       });
@@ -140,8 +146,8 @@ export async function PUT(request: Request) {
         fallback[idx] = {
           ...fallback[idx],
           name: name?.trim() || fallback[idx].name,
-          trainerIdCode: trainerIdCode !== undefined ? trainerIdCode : fallback[idx].trainerIdCode,
-          gameId: gameId !== undefined ? gameId : fallback[idx].gameId,
+          gameId: gameId ? parseInt(String(gameId), 10) : fallback[idx].gameId,
+          trainerIdCode: trainerIdCode !== undefined ? (trainerIdCode ? String(trainerIdCode).trim() : null) : fallback[idx].trainerIdCode,
         };
         return NextResponse.json({ success: true, data: fallback[idx], isFallback: true });
       }

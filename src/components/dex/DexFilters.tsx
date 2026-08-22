@@ -74,11 +74,6 @@ export function DexFilters({
     filters.game !== "all" ||
     filters.status !== "all";
 
-  // Distinct list of trainer names for the dropdown
-  const distinctTrainers = Array.from(
-    new Set(trainers.map((t) => t.name).filter(Boolean))
-  ).sort();
-
   return (
     <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
       {/* Row 1: Search Input & View Toggle */}
@@ -157,15 +152,15 @@ export function DexFilters({
             >
               <option value="all">All Trainers</option>
               <optgroup label="Saved Trainer Profiles">
-                {distinctTrainers.map((name) => (
-                  <option key={name} value={name}>
-                    OT: {name}
+                {trainers.filter((t) => t.id > 0).map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    OT: {t.name} {t.trainerIdCode ? `#${t.trainerIdCode}` : ""} {t.game?.abbreviation ? `(${t.game.abbreviation})` : ""}
                   </option>
                 ))}
               </optgroup>
               <optgroup label="Special Options">
-                <option value="others">Others / Unknown Trainer</option>
-                <option value="event">Event / Distribution</option>
+                <option value="-1">Others / Unknown Trainer</option>
+                <option value="0">Event / Distribution</option>
               </optgroup>
             </select>
           </div>

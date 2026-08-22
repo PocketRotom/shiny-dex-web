@@ -33,7 +33,6 @@ export async function GET() {
           id: `local-${idx + 1}`,
           pokemonId: s.pokemonId,
           customTrainerName: s.trainerName,
-          customGameName: s.gameAbbr,
           status: s.status,
           isEventDistribution: s.isEvent,
         }));
@@ -41,7 +40,6 @@ export async function GET() {
           id: idx + 1,
           name: t.name,
           trainerIdCode: t.trainerIdCode,
-          isUserTrainer: true,
           game: { name: t.game, abbreviation: t.game, color: "#3b82f6" },
         }));
       }
@@ -85,18 +83,37 @@ export async function GET() {
 
     // Game breakdown
     const gameCounts = new Map<string, number>();
+    let unknownGameCount = 0;
     ownedList.forEach((o) => {
-      const gName = o.game?.abbreviation || o.customGameName || "Unknown";
-      gameCounts.set(gName, (gameCounts.get(gName) || 0) + 1);
+      const gAbbr = o.game?.abbreviation;
+      if (gAbbr) {
+        gameCounts.set(gAbbr, (gameCounts.get(gAbbr) || 0) + 1);
+      } else {
+        unknownGameCount++;
+      }
     });
 
-    const byGame = gamesList.map((g) => ({
-      gameId: g.id,
-      gameName: g.name,
-      gameAbbr: g.abbreviation,
-      color: g.color || "#6366f1",
-      count: gameCounts.get(g.abbreviation) || 0,
-    }));
+    const byGame = gamesList
+      .map((g) => ({
+        gameId: g.id,
+        gameName: g.name,
+        gameAbbr: g.abbreviation,
+        color: g.color || "#6366f1",
+        count: gameCounts.get(g.abbreviation) || 0,
+      }))
+      .filter((g) => g.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    if (unknownGameCount > 0) {
+      byGame.push({
+        gameId: -1,
+        gameName: "Unknown / Unspecified Game",
+        gameAbbr: "???",
+        color: "#94a3b8",
+        count: unknownGameCount,
+      });
+      byGame.sort((a, b) => b.count - a.count);
+    }
 
     // Trainer profile breakdown
     const trainerProfileCounts = new Map<number, number>();
@@ -121,30 +138,30 @@ export async function GET() {
     });
 
     ownedList.forEach((o) => {
-      if (o.status === "event" || o.isEventDistribution) {
+      if (o.trainerId === 0 || o.status === "event" || o.isEventDistribution) {
         eventTrainerCount++;
         return;
       }
 
-      if (o.trainerId) {
+      if (o.trainerId === -1 || o.status === "not_mine") {
+        othersCount++;
+        return;
+      }
+
+      if (o.trainerId && o.trainerId > 0) {
         trainerProfileCounts.set(o.trainerId, (trainerProfileCounts.get(o.trainerId) || 0) + 1);
         return;
       }
 
       const tName = (o.customTrainerName || "").trim().toLowerCase();
-      const gName = (o.customGameName || "").trim().toLowerCase();
-
-      if (o.status === "not_mine") {
-        othersCount++;
-        return;
-      }
+      const gName = (o.game?.abbreviation || "").trim().toLowerCase();
 
       let matched = trainerLookup.get(`${tName}::${gName}`);
       if (!matched && (gName.includes("xy") || gName.includes("oras"))) {
         matched = trainerLookup.get(`${tName}::oras`) || trainerLookup.get(`${tName}::xy`);
       }
       if (!matched) {
-        matched = trainersList.find((t) => t.name.toLowerCase() === tName);
+        matched = trainersList.find((t) => t.id > 0 && t.name.toLowerCase() === tName);
       }
 
       if (matched) {
@@ -155,6 +172,7 @@ export async function GET() {
     });
 
     const byTrainer = trainersList
+      .filter((t) => t.id > 0)
       .map((t) => {
         const count = trainerProfileCounts.get(t.id) || 0;
         const gName = t.game?.name || t.game?.abbreviation || "Various";
@@ -163,11 +181,11 @@ export async function GET() {
           trainerName: t.name,
           trainerIdCode: t.trainerIdCode || undefined,
           gameName: gName,
-          gameAbbr: t.game?.abbreviation || undefined,
+          gameAbbr: t.game?.abbreviation,
           count,
         };
       })
-      .filter((t) => t.count > 0);
+      .sort((a, b) => b.count - a.count);
 
     if (othersCount > 0) {
       byTrainer.push({

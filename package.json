@@ -11,6 +11,7 @@
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "db:import-excel": "tsx prisma/import-excel.ts",
+    "db:import-json": "tsx prisma/import-backup-json.ts",
     "db:setup": "prisma db push && tsx prisma/seed.ts && tsx prisma/import-excel.ts"
   },
   "dependencies": {

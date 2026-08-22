@@ -161,34 +161,39 @@ export default function StatsPage() {
           </h2>
 
           <div className="space-y-3">
-            {stats.byGame.map((game) => {
-              const pct = stats.caught > 0 ? Math.round((game.count / stats.caught) * 100) : 0;
-              return (
-                <div
-                  key={game.gameId}
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 flex items-center justify-between gap-4"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="px-2.5 py-1 rounded-xl text-xs font-black text-white shrink-0 shadow-sm"
-                      style={{ backgroundColor: game.color }}
-                    >
-                      {game.gameAbbr}
-                    </span>
-                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                      {game.gameName}
-                    </span>
-                  </div>
+            {[...stats.byGame]
+              .sort((a, b) => b.count - a.count)
+              .map((game, idx) => {
+                const pct = stats.caught > 0 ? Math.round((game.count / stats.caught) * 100) : 0;
+                return (
+                  <div
+                    key={game.gameId || idx}
+                    className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 flex items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
+                        #{idx + 1}
+                      </div>
+                      <span
+                        className="px-2.5 py-1 rounded-xl text-xs font-black text-white shrink-0 shadow-sm"
+                        style={{ backgroundColor: game.color }}
+                      >
+                        {game.gameAbbr}
+                      </span>
+                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                        {game.gameName}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">
-                      {game.count}
-                    </span>
-                    <span className="text-xs text-slate-400">({pct}%)</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white">
+                        {game.count}
+                      </span>
+                      <span className="text-xs text-slate-400">({pct}%)</span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         </div>
 

@@ -22,8 +22,6 @@ function getFallbackShinies() {
         id: `local-${idx + 1}`,
         pokemonId: s.pokemonId,
         customTrainerName: s.trainerName,
-        customTrainerIdCode: s.trainerIdCode || null,
-        customGameName: s.gameAbbr,
         status: s.status,
         nickname: null,
         dateObtained: null,
@@ -63,24 +61,19 @@ export async function POST(request: Request) {
     const dataToUpdate: any = {};
     if (updates.status !== undefined) dataToUpdate.status = updates.status;
     if (updates.trainerId !== undefined) {
-      dataToUpdate.trainerId = updates.trainerId ? parseInt(String(updates.trainerId), 10) : null;
-      if (dataToUpdate.trainerId) dataToUpdate.customTrainerName = null;
-    }
-    if (updates.customTrainerName !== undefined) {
-      dataToUpdate.customTrainerName = updates.customTrainerName;
+      const tid = updates.trainerId ? parseInt(String(updates.trainerId), 10) : null;
+      dataToUpdate.trainerId = tid;
+      dataToUpdate.customTrainerName = null;
+    } else if (updates.customTrainerName !== undefined) {
+      dataToUpdate.customTrainerName = updates.customTrainerName || null;
       if (updates.customTrainerName) dataToUpdate.trainerId = null;
     }
-    if (updates.customTrainerIdCode !== undefined) {
-      dataToUpdate.customTrainerIdCode = updates.customTrainerIdCode;
-    }
+
     if (updates.gameId !== undefined) {
-      dataToUpdate.gameId = updates.gameId ? parseInt(String(updates.gameId), 10) : null;
-      if (dataToUpdate.gameId) dataToUpdate.customGameName = null;
+      const gid = updates.gameId ? parseInt(String(updates.gameId), 10) : null;
+      dataToUpdate.gameId = gid;
     }
-    if (updates.customGameName !== undefined) {
-      dataToUpdate.customGameName = updates.customGameName;
-      if (updates.customGameName) dataToUpdate.gameId = null;
-    }
+
     if (updates.isEventDistribution !== undefined) {
       dataToUpdate.isEventDistribution = !!updates.isEventDistribution;
     }
