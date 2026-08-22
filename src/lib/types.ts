@@ -15,6 +15,7 @@ export type PokemonType =
   | "ghost"
   | "dragon"
   | "steel"
+  | "dark"
   | "fairy"
   | "stellar";
 
