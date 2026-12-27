@@ -13,6 +13,7 @@ export async function GET() {
     let ownedList: any[] = [];
     let trainersList: any[] = [];
     let gamesList = ALL_GAMES;
+    let pokemonList: { id: string; generation: number; isShinyLocked: boolean }[] = ALL_POKEMON;
 
     try {
       ownedList = await prisma.ownedPokemon.findMany({
@@ -23,6 +24,10 @@ export async function GET() {
       });
       const dbGames = await prisma.game.findMany({ orderBy: { sortOrder: "asc" } });
       if (dbGames.length > 0) gamesList = dbGames;
+      const dbPokemon = await prisma.pokemon.findMany({
+        select: { id: true, generation: true, isShinyLocked: true },
+      });
+      if (dbPokemon.length > 0) pokemonList = dbPokemon;
     } catch (dbErr) {
       // Fallback from Excel
       const excelPath = path.resolve(process.cwd(), "_Shinies.xlsx");
@@ -45,10 +50,10 @@ export async function GET() {
       }
     }
 
-    const totalPokemon = ALL_POKEMON.length; // 1025
+    const totalPokemon = pokemonList.length;
     const caughtSet = new Set(ownedList.map((o) => o.pokemonId));
     const caughtCount = caughtSet.size;
-    const completionRate = Math.round((caughtCount / totalPokemon) * 1000) / 10;
+    const completionRate = totalPokemon > 0 ? Math.round((caughtCount / totalPokemon) * 1000) / 10 : 0;
 
     let ownedGood = 0;
     let ownedMeh = 0;
@@ -63,20 +68,26 @@ export async function GET() {
       else ownedGood++;
     });
 
-    const shinyLockedCount = ALL_POKEMON.filter((p) => p.isShinyLocked).length;
+    const shinyLockedCount = pokemonList.filter((p) => p.isShinyLocked).length;
     const missingCount = Math.max(0, totalPokemon - caughtCount);
 
-    // Generation breakdown
+    // Generation breakdown (shiny locked Pokémon do not count against completion rate)
     const byGeneration = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((gen) => {
-      const genPokemon = ALL_POKEMON.filter((p) => p.generation === gen);
+      const genPokemon = pokemonList.filter((p) => p.generation === gen);
       const genTotal = genPokemon.length;
+      const genShinyLocked = genPokemon.filter((p) => p.isShinyLocked).length;
+      const genObtainable = genTotal - genShinyLocked;
       const genCaught = genPokemon.filter((p) => caughtSet.has(p.id)).length;
-      const genRate = genTotal > 0 ? Math.round((genCaught / genTotal) * 1000) / 10 : 0;
+      const genRate =
+        genObtainable > 0
+          ? Math.min(100, Math.round((genCaught / genObtainable) * 1000) / 10)
+          : 0;
       return {
         generation: gen,
         name: GENERATION_NAMES[gen] || `Gen ${gen}`,
         total: genTotal,
         caught: genCaught,
+        shinyLocked: genShinyLocked,
         completionRate: genRate,
       };
     });

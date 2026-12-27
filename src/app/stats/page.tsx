@@ -142,8 +142,11 @@ export default function StatsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
                 <span>{g.caught} caught</span>
+                {g.shinyLocked > 0 && (
+                  <span>{g.shinyLocked} shiny locked</span>
+                )}
                 <span>{g.total} total</span>
               </div>
             </div>

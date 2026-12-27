@@ -101,6 +101,7 @@ export interface DexStats {
     name: string;
     total: number;
     caught: number;
+    shinyLocked: number;
     completionRate: number;
   }[];
   byGame: {
